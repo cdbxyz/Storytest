@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>R&A Shop – Stories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --open-navy: #1a2744;
+    --open-gold: #c8a95a;
+    --open-gold-light: #dfc57a;
+    --open-cream: #f5f0e8;
+    --open-green: #2d5a3d;
+    --open-white: #ffffff;
+    --open-dark: #0d1520;
+    --shadow-soft: 0 2px 20px rgba(0,0,0,0.08);
+    --shadow-elevated: 0 8px 40px rgba(0,0,0,0.15);
+    --radius: 12px;
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body: 'Source Sans 3', system-ui, sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--open-cream);
+    color: var(--open-navy);
+    overflow-x: hidden;
+  }
+
+  /* ── DEMO HEADER BAR ── */
+  .demo-header {
+    background: var(--open-navy);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .demo-header .logo {
+    font-family: var(--font-display);
+    color: var(--open-gold);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .demo-header .logo span {
+    color: var(--open-white);
+    font-weight: 400;
+    font-size: 14px;
+    margin-left: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: var(--font-body);
+  }
+  .demo-header nav {
+    display: flex;
+    gap: 28px;
+  }
+  .demo-header nav a {
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .demo-header nav a:hover { color: var(--open-gold); }
+
+  /* ── PROMO BANNER ── */
+  .promo-banner {
+    background: var(--open-gold);
+    color: var(--open-navy);
+    text-align: center;
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── STORIES SECTION ── */
+  .stories-section {
+    padding: 36px 0 28px;
+    background: linear-gradient(180deg, var(--open-white) 0%, var(--open-cream) 100%);
+    border-bottom: 1px solid rgba(26,39,68,0.06);
+  }
+  .stories-section-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--open-navy);
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+    padding-left: 40px;
+    opacity: 0.7;
+  }
+
+  .stories-rail {
+    display: flex;
+    gap: 22px;
+    padding: 0 40px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+  .stories-rail::-webkit-scrollbar { display: none; }
+
+  .story-bubble {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .story-bubble:hover { transform: translateY(-3px); }
+  .story-bubble:active { transform: scale(0.95); }
+
+  .story-ring {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    padding: 3px;
+    background: conic-gradient(
+      from 0deg,
+      var(--open-gold) 0%,
+      var(--open-gold-light) 25%,
+      var(--open-gold) 50%,
+      var(--open-gold-light) 75%,
+      var(--open-gold) 100%
+    );
+    position: relative;
+    transition: box-shadow 0.3s;
+  }
+  .story-bubble:hover .story-ring {
+    box-shadow: 0 4px 20px rgba(200, 169, 90, 0.4);
+  }
+  .story-bubble.viewed .story-ring {
+    background: conic-gradient(
+      from 0deg,
+      rgba(26,39,68,0.2) 0%,
+      rgba(26,39,68,0.15) 50%,
+      rgba(26,39,68,0.2) 100%
+    );
+  }
+
+  .story-avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid var(--open-white);
+    position: relative;
+  }
+  .story-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* Fallback colored circles with icons */
+  .story-avatar .fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    color: var(--open-white);
+  }
+
+  .story-label {
+    margin-top: 10px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--open-navy);
+    text-align: center;
+    max-width: 86px;
+    line-height: 1.3;
+    letter-spacing: 0.3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ── FULL-SCREEN STORY VIEWER ── */
+  .story-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .story-overlay.active {
+    display: flex;
+    opacity: 1;
+  }
+  .story-overlay.animating { opacity: 0; }
+
+  .story-viewer {
+    width: 100%;
+    max-width: 420px;
+    height: 92vh;
+    max-height: 780px;
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    background: var(--open-dark);
+    box-shadow: 0 0 80px rgba(0,0,0,0.5);
+  }
+
+  /* Progress bars */
+  .story-progress-bar {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    gap: 4px;
+    z-index: 20;
+  }
+  .progress-segment {
+    flex: 1;
+    height: 3px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.25);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--open-white);
+    width: 0%;
+    transition: none;
+  }
+  .progress-segment.active .progress-fill {
+    animation: progressFill 6s linear forwards;
+  }
+  .progress-segment.completed .progress-fill {
+    width: 100%;
+  }
+
+  @keyframes progressFill {
+    from { width: 0%; }
+    to { width: 100%; }
+  }
+
+  /* Story card content */
+  .story-card {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .story-card.active { display: flex; }
+
+  .story-card-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+  }
+  .story-card-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      0deg,
+      rgba(0,0,0,0.85) 0%,
+      rgba(0,0,0,0.4) 35%,
+      rgba(0,0,0,0.05) 65%,
+      rgba(0,0,0,0.2) 100%
+    );
+  }
+
+  .story-card-content {
+    position: relative;
+    z-index: 10;
+    padding: 40px 28px 48px;
+    animation: slideUp 0.4s ease-out;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .story-card-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--open-gold);
+    margin-bottom: 12px;
+    background: rgba(200, 169, 90, 0.12);
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(200, 169, 90, 0.2);
+  }
+
+  .story-card-title {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--open-white);
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+
+  .story-card-desc {
+    font-size: 14px;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.6;
+    margin-bottom: 22px;
+    font-weight: 300;
+  }
+
+  .story-card-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--open-white);
+    color: var(--open-navy);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 13px 28px;
+    border-radius: 50px;
+    transition: all 0.25s;
+    border: none;
+    cursor: pointer;
+  }
+  .story-card-cta:hover {
+    background: var(--open-gold);
+    color: var(--open-navy);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(200, 169, 90, 0.3);
+  }
+  .story-card-cta svg {
+    width: 14px;
+    height: 14px;
+    transition: transform 0.2s;
+  }
+  .story-card-cta:hover svg {
+    transform: translateX(3px);
+  }
+
+  /* Story header (avatar + name) */
+  .story-header {
+    position: absolute;
+    top: 28px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 20;
+  }
+  .story-header-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid var(--open-white);
+  }
+  .story-header-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .story-header-avatar .fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: white;
+  }
+  .story-header-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--open-white);
+    letter-spacing: 0.5px;
+  }
+  .story-header-time {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    font-weight: 300;
+  }
+
+  /* Close button */
+  .story-close {
+    position: absolute;
+    top: 26px;
+    right: 16px;
+    z-index: 20;
+    background: rgba(255,255,255,0.12);
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+    backdrop-filter: blur(4px);
+  }
+  .story-close:hover { background: rgba(255,255,255,0.25); }
+  .story-close svg {
+    width: 18px;
+    height: 18px;
+    stroke: var(--open-white);
+    fill: none;
+    stroke-width: 2;
+  }
+
+  /* Navigation arrows */
+  .story-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 15;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.1);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    backdrop-filter: blur(4px);
+  }
+  .story-nav:hover {
+    background: rgba(255,255,255,0.18);
+  }
+  .story-nav svg {
+    width: 18px;
+    height: 18px;
+    stroke: white;
+    fill: none;
+    stroke-width: 2;
+  }
+  .story-nav-prev { left: -60px; }
+  .story-nav-next { right: -60px; }
+
+  /* Tap zones */
+  .story-tap-left,
+  .story-tap-right {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 40%;
+    z-index: 12;
+    cursor: pointer;
+  }
+  .story-tap-left { left: 0; }
+  .story-tap-right { right: 0; width: 60%; }
+
+  /* ── PLACEHOLDER CONTENT BELOW STORIES ── */
+  .page-content {
+    padding: 48px 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .page-content h2 {
+    font-family: var(--font-display);
+    font-size: 32px;
+    margin-bottom: 12px;
+    color: var(--open-navy);
+  }
+  .page-content p {
+    color: rgba(26,39,68,0.6);
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 520px;
+  }
+  .content-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 24px;
+    margin-top: 36px;
+  }
+  .content-card {
+    background: var(--open-white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .content-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-elevated);
+  }
+  .content-card-img {
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    color: rgba(26,39,68,0.15);
+  }
+  .content-card-body {
+    padding: 20px;
+  }
+  .content-card-body h3 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    margin-bottom: 6px;
+  }
+  .content-card-body p {
+    font-size: 13px;
+    color: rgba(26,39,68,0.55);
+    max-width: none;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .demo-header { padding: 12px 20px; }
+    .demo-header nav { display: none; }
+    .stories-rail { padding: 0 20px; gap: 16px; }
+    .story-ring { width: 70px; height: 70px; }
+    .stories-section-title { padding-left: 20px; font-size: 13px; }
+    .story-viewer { max-width: 100%; height: 100vh; max-height: none; border-radius: 0; }
+    .story-nav-prev, .story-nav-next { display: none; }
+    .story-card-title { font-size: 24px; }
+    .page-content { padding: 32px 20px; }
+  }
+
+  /* ── LOADING SHIMMER ── */
+  @keyframes shimmer {
+    0% { background-position: -200px 0; }
+    100% { background-position: 200px 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- DEMO HEADER -->
+<div class="demo-header">
+  <div class="logo">R&A <span>Official Shop</span></div>
+  <nav>
+    <a href="#">The Open</a>
+    <a href="#">Men</a>
+    <a href="#">Women</a>
+    <a href="#">Headwear</a>
+    <a href="#">Sale</a>
+  </nav>
+</div>
+
+<!-- PROMO BANNER -->
+<div class="promo-banner">Winter Sale — Save Up To 60% Off Selected Lines</div>
+
+<!-- ════════════════════════════════════════════════ -->
+<!-- ══  STORIES SECTION (The Feature)            ══ -->
+<!-- ════════════════════════════════════════════════ -->
+<section class="stories-section" id="stories">
+  <div class="stories-section-title">Stories</div>
+  <div class="stories-rail" id="storiesRail"></div>
+</section>
+
+<!-- FULL-SCREEN VIEWER OVERLAY -->
+<div class="story-overlay" id="storyOverlay">
+  <button class="story-nav story-nav-prev" id="storyPrevGroup" title="Previous story">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div class="story-viewer" id="storyViewer">
+    <div class="story-progress-bar" id="storyProgressBar"></div>
+    <div class="story-header" id="storyHeader"></div>
+    <button class="story-close" id="storyClose" title="Close">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="story-tap-left" id="tapLeft"></div>
+    <div class="story-tap-right" id="tapRight"></div>
+    <div id="storyCards"></div>
+  </div>
+  <button class="story-nav story-nav-next" id="storyNextGroup" title="Next story">
+    <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+</div>
+
+<!-- PLACEHOLDER PAGE CONTENT -->
+<div class="page-content">
+  <h2>New Arrivals</h2>
+  <p>Discover the latest golf apparel and accessories from The Open Championship collection.</p>
+  <div class="content-grid">
+    <div class="content-card">
+      <div class="content-card-img" style="background: linear-gradient(135deg, #1a2744 0%, #2d5a3d 100%);">⛳</div>
+      <div class="content-card-body"><h3>Glenmuir Polos</h3><p>Classic performance polos</p></div>
+    </div>
+    <div class="content-card">
+      <div class="content-card-img" style="background: linear-gradient(135deg, #2d5a3d 0%, #c8a95a 100%);">🧢</div>
+      <div class="content-card-body"><h3>Championship Caps</h3><p>Official headwear collection</p></div>
+    </div>
+    <div class="content-card">
+      <div class="content-card-img" style="background: linear-gradient(135deg, #c8a95a 0%, #1a2744 100%);">🏌️</div>
+      <div class="content-card-body"><h3>Rain Jackets</h3><p>Stay dry this season</p></div>
+    </div>
+    <div class="content-card">
+      <div class="content-card-img" style="background: linear-gradient(135deg, #0d1520 0%, #2d5a3d 100%);">🏆</div>
+      <div class="content-card-body"><h3>Pin Flag Collection</h3><p>Own a piece of history</p></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// STORY DATA — Edit this to change content
+// ════════════════════════════════════════════
+const STORIES = [
+  {
+    id: 'open-154',
+    label: 'The 154th Open',
+    color: '#1a2744',
+    emoji: '🏆',
+    time: '2h ago',
+    cards: [
+      {
+        bg: 'linear-gradient(160deg, #0d1520 0%, #1a2744 40%, #2d5a3d 100%)',
+        tag: 'Coming Soon',
+        title: 'The 154th Open\nRoyal Birkdale',
+        desc: 'The Championship returns to Royal Birkdale. Be ready with the official 2025 collection.',
+        cta: 'Shop The Open',
+        link: '/the-open/'
+      },
+      {
+        bg: 'linear-gradient(160deg, #2d5a3d 0%, #1a2744 100%)',
+        tag: 'Limited Edition',
+        title: 'Royal Birkdale\nPutter',
+        desc: 'Celebrate the occasion with this beautifully crafted limited edition commemorative putter.',
+        cta: 'View Putter',
+        link: '/putter/'
+      }
+    ]
+  },
+  {
+    id: 'new-arrivals',
+    label: 'New In',
+    color: '#2d5a3d',
+    emoji: '✨',
+    time: '4h ago',
+    cards: [
+      {
+        bg: 'linear-gradient(160deg, #2d5a3d 0%, #1a4a30 60%, #0d1520 100%)',
+        tag: 'New Arrivals',
+        title: 'Spring/Summer\nCollection',
+        desc: 'Lightweight layers, breathable fabrics, and bold new colourways for the season ahead.',
+        cta: 'Shop New In',
+        link: '/new/'
+      },
+      {
+        bg: 'linear-gradient(160deg, #1a2744 0%, #2d5a3d 100%)',
+        tag: 'Just Landed',
+        title: 'Adidas x\nThe Open',
+        desc: 'Hit the course in style with the latest adidas golf collaboration.',
+        cta: 'Explore',
+        link: '/adidas/'
+      }
+    ]
+  },
+  {
+    id: 'glenmuir',
+    label: 'Glenmuir',
+    color: '#4a3f6b',
+    emoji: '🏴󠁧󠁢󠁳󠁣󠁴󠁿',
+    time: '6h ago',
+    cards: [
+      {
+        bg: 'linear-gradient(160deg, #2c2447 0%, #4a3f6b 50%, #1a2744 100%)',
+        tag: 'Featured Brand',
+        title: 'The Glenmuir\nCollection',
+        desc: 'Find your Champion style. Premium Scottish knitwear crafted for the fairway.',
+        cta: 'Shop Glenmuir',
+        link: '/glenmuir/'
+      }
+    ]
+  },
+  {
+    id: 'sale',
+    label: 'Winter Sale',
+    color: '#8b2c2c',
+    emoji: '🔥',
+    time: '1d ago',
+    cards: [
+      {
+        bg: 'linear-gradient(160deg, #8b2c2c 0%, #5a1a1a 60%, #1a0d0d 100%)',
+        tag: 'Up to 60% Off',
+        title: 'Winter\nSale',
+        desc: 'Don\'t miss out on incredible savings across polos, jackets, accessories and more.',
+        cta: 'Shop Sale',
+        link: '/sale/'
+      },
+      {
+        bg: 'linear-gradient(160deg, #5a1a1a 0%, #1a2744 100%)',
+        tag: 'Sale Picks',
+        title: 'Jackets &\nMidlayers',
+        desc: 'Layer up for less. Premium outerwear now at exceptional prices.',
+        cta: 'View Jackets',
+        link: '/jackets/'
+      }
+    ]
+  },
+  {
+    id: 'pin-flags',
+    label: 'Pin Flags',
+    color: '#c8a95a',
+    emoji: '🚩',
+    time: '2d ago',
+    cards: [
+      {
+        bg: 'linear-gradient(160deg, #c8a95a 0%, #8a7030 50%, #1a2744 100%)',
+        tag: 'Iconic Collection',
+        title: 'The Pin Flag\nCollection',
+        desc: 'Own your piece of Open Championship history with our iconic pin flag range.',
+        cta: 'Shop Pin Flags',
+        link: '/pin-flags/'
+      }
+    ]
+  },
+  {
+    id: 'womens',
+    label: "Women's",
+    color: '#6b4a5a',
+    emoji: '👗',
+    time: '3d ago',
+    cards: [
+      {
+        bg: 'linear-gradient(160deg, #6b4a5a 0%, #4a3040 60%, #1a1520 100%)',
+        tag: "Women's Collection",
+        title: 'AIG Women\'s\nOpen',
+        desc: 'Celebrate the women\'s game with our dedicated collection of performance and lifestyle wear.',
+        cta: "Shop Women's",
+        link: '/women/'
+      }
+    ]
+  },
+  {
+    id: 'headwear',
+    label: 'Headwear',
+    color: '#3d5a4a',
+    emoji: '🧢',
+    time: '4d ago',
+    cards: [
+      {
+        bg: 'linear-gradient(160deg, #3d5a4a 0%, #1a2744 100%)',
+        tag: 'Accessories',
+        title: 'Top Off\nYour Look',
+        desc: 'Caps, bucket hats, and beanies featuring championship branding and premium quality.',
+        cta: 'Shop Headwear',
+        link: '/headwear/'
+      }
+    ]
+  },
+  {
+    id: 'umbrella',
+    label: 'Yellow Umbrella',
+    color: '#d4a017',
+    emoji: '☂️',
+    time: '5d ago',
+    cards: [
+      {
+        bg: 'linear-gradient(160deg, #d4a017 0%, #8a6a10 50%, #1a2744 100%)',
+        tag: 'Coming Soon',
+        title: 'The Iconic\nYellow Umbrella',
+        desc: 'A symbol of The Open. Sign up to be notified when this beloved classic returns.',
+        cta: 'Get Notified',
+        link: '/umbrella/'
+      }
+    ]
+  }
+];
+
+// ════════════════════════════════════════════
+// RENDERING
+// ════════════════════════════════════════════
+const rail = document.getElementById('storiesRail');
+const overlay = document.getElementById('storyOverlay');
+const viewer = document.getElementById('storyViewer');
+const progressBar = document.getElementById('storyProgressBar');
+const storyCards = document.getElementById('storyCards');
+const storyHeader = document.getElementById('storyHeader');
+const closeBtn = document.getElementById('storyClose');
+const tapLeft = document.getElementById('tapLeft');
+const tapRight = document.getElementById('tapRight');
+const prevGroupBtn = document.getElementById('storyPrevGroup');
+const nextGroupBtn = document.getElementById('storyNextGroup');
+
+let currentStoryIndex = 0;
+let currentCardIndex = 0;
+let progressTimer = null;
+let isPaused = false;
+
+// Build bubbles
+STORIES.forEach((story, i) => {
+  const bubble = document.createElement('div');
+  bubble.className = 'story-bubble';
+  bubble.dataset.index = i;
+  bubble.innerHTML = `
+    <div class="story-ring">
+      <div class="story-avatar">
+        <div class="fallback" style="background: ${story.color};">${story.emoji}</div>
+      </div>
+    </div>
+    <div class="story-label">${story.label}</div>
+  `;
+  bubble.addEventListener('click', () => openStory(i));
+  rail.appendChild(bubble);
+});
+
+function openStory(storyIdx) {
+  currentStoryIndex = storyIdx;
+  currentCardIndex = 0;
+  overlay.classList.add('active');
+  overlay.classList.add('animating');
+  document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => overlay.classList.remove('animating'));
+  });
+  renderStory();
+}
+
+function closeStory() {
+  overlay.classList.add('animating');
+  clearTimeout(progressTimer);
+  setTimeout(() => {
+    overlay.classList.remove('active', 'animating');
+    document.body.style.overflow = '';
+  }, 250);
+  // Mark as viewed
+  const bubbles = document.querySelectorAll('.story-bubble');
+  bubbles[currentStoryIndex]?.classList.add('viewed');
+}
+
+function renderStory() {
+  const story = STORIES[currentStoryIndex];
+  if (!story) { closeStory(); return; }
+
+  // Header
+  storyHeader.innerHTML = `
+    <div class="story-header-avatar">
+      <div class="fallback" style="background: ${story.color};">${story.emoji}</div>
+    </div>
+    <div>
+      <div class="story-header-name">${story.label}</div>
+      <div class="story-header-time">${story.time}</div>
+    </div>
+  `;
+
+  // Progress segments
+  progressBar.innerHTML = story.cards.map((_, i) =>
+    `<div class="progress-segment ${i < currentCardIndex ? 'completed' : ''} ${i === currentCardIndex ? 'active' : ''}">
+      <div class="progress-fill"></div>
+    </div>`
+  ).join('');
+
+  // Cards
+  storyCards.innerHTML = story.cards.map((card, i) => `
+    <div class="story-card ${i === currentCardIndex ? 'active' : ''}">
+      <div class="story-card-bg" style="background: ${card.bg};"></div>
+      <div class="story-card-content">
+        <div class="story-card-tag">${card.tag}</div>
+        <h2 class="story-card-title">${card.title.replace(/\n/g, '<br>')}</h2>
+        <p class="story-card-desc">${card.desc}</p>
+        <a class="story-card-cta" href="${card.link}" onclick="event.stopPropagation();">
+          ${card.cta}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  `).join('');
+
+  startProgress();
+}
+
+function startProgress() {
+  clearTimeout(progressTimer);
+  progressTimer = setTimeout(() => {
+    nextCard();
+  }, 6000);
+}
+
+function nextCard() {
+  const story = STORIES[currentStoryIndex];
+  if (currentCardIndex < story.cards.length - 1) {
+    currentCardIndex++;
+    renderStory();
+  } else {
+    // Go to next story group
+    if (currentStoryIndex < STORIES.length - 1) {
+      currentStoryIndex++;
+      currentCardIndex = 0;
+      renderStory();
+    } else {
+      closeStory();
+    }
+  }
+}
+
+function prevCard() {
+  if (currentCardIndex > 0) {
+    currentCardIndex--;
+    renderStory();
+  } else if (currentStoryIndex > 0) {
+    currentStoryIndex--;
+    currentCardIndex = STORIES[currentStoryIndex].cards.length - 1;
+    renderStory();
+  }
+}
+
+// Event listeners
+closeBtn.addEventListener('click', closeStory);
+tapLeft.addEventListener('click', prevCard);
+tapRight.addEventListener('click', nextCard);
+prevGroupBtn.addEventListener('click', () => {
+  if (currentStoryIndex > 0) {
+    currentStoryIndex--;
+    currentCardIndex = 0;
+    renderStory();
+  }
+});
+nextGroupBtn.addEventListener('click', () => {
+  if (currentStoryIndex < STORIES.length - 1) {
+    currentStoryIndex++;
+    currentCardIndex = 0;
+    renderStory();
+  }
+});
+
+overlay.addEventListener('click', (e) => {
+  if (e.target === overlay) closeStory();
+});
+
+// Keyboard navigation
+document.addEventListener('keydown', (e) => {
+  if (!overlay.classList.contains('active')) return;
+  if (e.key === 'Escape') closeStory();
+  if (e.key === 'ArrowRight') nextCard();
+  if (e.key === 'ArrowLeft') prevCard();
+});
+
+// Pause on hold
+let holdTimer;
+viewer.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.story-close, .story-card-cta, .story-nav')) return;
+  holdTimer = setTimeout(() => {
+    isPaused = true;
+    clearTimeout(progressTimer);
+    const activeFill = progressBar.querySelector('.active .progress-fill');
+    if (activeFill) activeFill.style.animationPlayState = 'paused';
+  }, 200);
+});
+viewer.addEventListener('mouseup', () => {
+  clearTimeout(holdTimer);
+  if (isPaused) {
+    isPaused = false;
+    const activeFill = progressBar.querySelector('.active .progress-fill');
+    if (activeFill) activeFill.style.animationPlayState = 'running';
+    startProgress();
+  }
+});
+
+// Touch support for pause
+viewer.addEventListener('touchstart', (e) => {
+  if (e.target.closest('.story-close, .story-card-cta, .story-nav')) return;
+  holdTimer = setTimeout(() => {
+    isPaused = true;
+    clearTimeout(progressTimer);
+    const activeFill = progressBar.querySelector('.active .progress-fill');
+    if (activeFill) activeFill.style.animationPlayState = 'paused';
+  }, 200);
+}, { passive: true });
+viewer.addEventListener('touchend', () => {
+  clearTimeout(holdTimer);
+  if (isPaused) {
+    isPaused = false;
+    const activeFill = progressBar.querySelector('.active .progress-fill');
+    if (activeFill) activeFill.style.animationPlayState = 'running';
+    startProgress();
+  }
+}, { passive: true });
+
+// Swipe support
+let touchStartX = 0;
+viewer.addEventListener('touchstart', (e) => {
+  touchStartX = e.touches[0].clientX;
+}, { passive: true });
+viewer.addEventListener('touchend', (e) => {
+  if (isPaused) return;
+  const diff = touchStartX - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) {
+    diff > 0 ? nextCard() : prevCard();
+  }
+}, { passive: true });
+</script>
+
+</body>
+</html>
